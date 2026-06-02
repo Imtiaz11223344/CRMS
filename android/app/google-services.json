@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "140043373190",
+    "project_id": "crms-80517",
+    "storage_bucket": "crms-80517.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:140043373190:android:74ac0d1ad3e60940c49f07",
+        "android_client_info": {
+          "package_name": "com.example.crms"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB3pUrHlO__kh0ydMZwl3gm2K-mhGayJ08"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

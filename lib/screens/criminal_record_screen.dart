@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class CriminalRecordScreen extends StatelessWidget {
   const CriminalRecordScreen({super.key});
@@ -24,7 +25,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
             child: Row(
               mainAxisAlignment:
-              MainAxisAlignment.spaceBetween,
+              MainAxisAlignment.start,
 
               children: [
 
@@ -121,6 +122,28 @@ class CriminalRecordScreen extends StatelessWidget {
                           showDialog(
                           context: context,
                           builder: (context) {
+
+                          final TextEditingController idController =
+                          TextEditingController();
+
+                          final TextEditingController ageController =
+                          TextEditingController();
+
+                          final TextEditingController nameController =
+                          TextEditingController();
+
+                          final TextEditingController cnicController =
+                          TextEditingController();
+
+                          final TextEditingController crimeTypeController =
+                          TextEditingController();
+
+                          final TextEditingController statusController =
+                          TextEditingController();
+
+                          final TextEditingController addressController =
+                          TextEditingController();
+
                           return Dialog(
                           shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
@@ -176,6 +199,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           Expanded(
                           child: TextField(
+                          controller: idController,
                           decoration:
                           inputDecoration("ID"),
                           ),
@@ -185,6 +209,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           Expanded(
                           child: TextField(
+                          controller: ageController,
                           decoration:
                           inputDecoration("Age"),
                           ),
@@ -196,6 +221,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           // NAME
                           TextField(
+                          controller: nameController,
                           decoration:
                           inputDecoration("Full Name"),
                           ),
@@ -204,6 +230,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           // CNIC
                           TextField(
+                          controller: cnicController,
                           decoration:
                           inputDecoration("CNIC"),
                           ),
@@ -212,6 +239,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           // CRIME TYPE
                           TextField(
+                          controller: crimeTypeController,
                           decoration:
                           inputDecoration("Crime Type"),
                           ),
@@ -220,6 +248,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           // STATUS
                           TextField(
+                          controller: statusController,
                           decoration:
                           inputDecoration("Status"),
                           ),
@@ -231,6 +260,7 @@ class CriminalRecordScreen extends StatelessWidget {
                           height: 120,
 
                           child: TextField(
+                          controller: addressController,
                           maxLines: 5,
 
                           decoration:
@@ -246,6 +276,7 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           children: [
 
+                          // CANCEL BUTTON
                           ElevatedButton.icon(
                           onPressed: () {
                           Navigator.pop(context);
@@ -272,9 +303,69 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           const SizedBox(width: 10),
 
+                          // SAVE BUTTON
                           ElevatedButton.icon(
-                          onPressed: () {
+                          onPressed: () async {
+
+                          try {
+
+                          await FirebaseFirestore
+                              .instance
+                              .collection(
+                          'criminal_records')
+                              .add({
+
+                          'id':
+                          idController.text,
+
+                          'name':
+                          nameController.text,
+
+                          'cnic':
+                          cnicController.text,
+
+                          'age':
+                          int.tryParse(
+                          ageController.text)
+                          ?? 0,
+
+                          'crimeType':
+                          crimeTypeController
+                              .text,
+
+                          'status':
+                          statusController.text,
+
+                          'address':
+                          addressController.text,
+                          });
+
+                          ScaffoldMessenger.of(
+                          context)
+                              .showSnackBar(
+                          const SnackBar(
+                          content: Text(
+                          "Record Saved Successfully",
+                          ),
+                          ),
+                          );
+
                           Navigator.pop(context);
+
+                          } catch (e) {
+
+                          print(e);
+
+                          ScaffoldMessenger.of(
+                          context)
+                              .showSnackBar(
+                          SnackBar(
+                          content: Text(
+                          "Error: $e",
+                          ),
+                          ),
+                          );
+                          }
                           },
 
                           style:
@@ -304,7 +395,6 @@ class CriminalRecordScreen extends StatelessWidget {
                           );
                           },
                           );
-
 
                         },
 
@@ -336,36 +426,7 @@ class CriminalRecordScreen extends StatelessWidget {
                       ),
 
 
-                      SizedBox(
-                        width: 280,
 
-                        child: TextField(
-                          decoration:
-                          InputDecoration(
-                            hintText:
-                            "Search...",
-
-                            filled:
-                            true,
-
-                            fillColor:
-                            Colors
-                                .white,
-
-                            border:
-                            OutlineInputBorder(
-                              borderRadius:
-                              BorderRadius.circular(
-                                  10),
-                            ),
-
-                            suffixIcon:
-                            Icon(
-                              Icons.search,
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
 
@@ -382,7 +443,21 @@ class CriminalRecordScreen extends StatelessWidget {
                         scrollDirection:
                         Axis.horizontal,
 
-                        child: DataTable(
+                        child: StreamBuilder<QuerySnapshot>(
+
+                            stream: FirebaseFirestore.instance
+                                .collection('criminal_records')
+                                .snapshots(),
+
+                            builder: (context, snapshot) {
+
+                              if (!snapshot.hasData) {
+                                return const Center(
+                                  child: CircularProgressIndicator(),
+                                );
+                              }
+
+                              return  DataTable(
 
                           headingRowColor:
                           MaterialStateProperty
@@ -393,6 +468,14 @@ class CriminalRecordScreen extends StatelessWidget {
 
                           columns:
                           const [
+                            DataColumn(
+                              label: Text(
+                                "Picture",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
 
                             DataColumn(
                               label: Text(
@@ -454,46 +537,28 @@ class CriminalRecordScreen extends StatelessWidget {
                               ),
                             ),
 
-                            DataColumn(
-                              label: Text(
-                                "Actions",
-                                style:
-                                TextStyle(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+
                           ],
 
-                          rows: [
+                          rows: (snapshot.data?.docs ?? [])
+                              .map((document) {
 
-                            dataRow(
-                              "1",
-                              "Ali Hassan",
-                              "35202-1234567-1",
-                              "29",
-                              "Robbery",
-                              "Under Trial",
-                            ),
+                            var data =
+                            document.data()
+                            as Map<String, dynamic>;
 
-                            dataRow(
-                              "2",
-                              "Usman Khan",
-                              "35201-1234567-1",
-                              "32",
-                              "Theft",
-                              "Convicted",
-                            ),
-
-                            dataRow(
-                              "3",
-                              "Faisal Ahmed",
-                              "35201-7654321-0",
-                              "27",
-                              "Drug Peddling",
-                              "Under Trial",
-                            ),
-                          ],
+                            return dataRow(
+                              data['image'] ?? '',
+                              data['id']?.toString() ?? '',
+                              data['name'] ?? '',
+                              data['cnic'] ?? '',
+                              data['age']?.toString() ?? '',
+                              data['crimeType'] ?? '',
+                              data['status'] ?? '',
+                            );
+                          }).toList(),
+                              );
+                            },
                         ),
                       ),
                     ),
@@ -563,6 +628,7 @@ class CriminalRecordScreen extends StatelessWidget {
     );
   }
   DataRow dataRow(
+      String imageUrl,
       String id,
       String name,
       String cnic,
@@ -572,7 +638,19 @@ class CriminalRecordScreen extends StatelessWidget {
       ) {
     return DataRow(
       cells: [
+        DataCell(
+          CircleAvatar(
+            radius: 22,
+            backgroundImage:
+            imageUrl.isNotEmpty
+                ? NetworkImage(imageUrl)
+                : null,
 
+            child: imageUrl.isEmpty
+                ? const Icon(Icons.person)
+                : null,
+          ),
+        ),
         DataCell(Text(id)),
         DataCell(Text(name)),
         DataCell(Text(cnic)),
@@ -580,53 +658,7 @@ class CriminalRecordScreen extends StatelessWidget {
         DataCell(Text(crime)),
         DataCell(Text(status)),
 
-        DataCell(
-          Row(
-            children: [
 
-              ElevatedButton(
-                onPressed: () {},
-
-                style:
-                ElevatedButton.styleFrom(
-                  backgroundColor:
-                  Colors.blue,
-                ),
-
-                child:
-                const Text(
-                  "Edit",
-                  style: TextStyle(
-                    color:
-                    Colors.white,
-                  ),
-                ),
-              ),
-
-              const SizedBox(
-                  width: 10),
-
-              ElevatedButton(
-                onPressed: () {},
-
-                style:
-                ElevatedButton.styleFrom(
-                  backgroundColor:
-                  Colors.red,
-                ),
-
-                child:
-                const Text(
-                  "Delete",
-                  style: TextStyle(
-                    color:
-                    Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
